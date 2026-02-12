@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy.orm.attributes import HISTORY_BLANK
+from werkzeug.utils import redirect
 
 app = Flask(__name__)
 
@@ -19,25 +20,33 @@ def load_lines():
     return loading_lines.splitlines()
 
 
-def save_lines():
-    saving_lines = LINES_FILE.write_text()
-    # with LINES_FILE.open("a", encoding="utf-8") as f:
-    #     f.write(raw)
+def save_lines(raw):
+    # saving_line = LINES_FILE.write_text(raw)
+    with LINES_FILE.open("a", encoding="utf-8") as f:
+        f.write(raw + "\n")
 
 
 def load_history():
-    pass
+    loading_history = HISTORY_FILE.read_text()
+    return loading_history.splitlines()
 
 
 def save_history():
     history = datetime.now().strftime("%Y-%m-%d %H:%M")
+    with HISTORY_FILE.open("a", encoding="utf-8") as f:
+        f.write(history + "\n")
 
 
 
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    lines = load_lines()
+    history = load_history()
+
+    pairs =  list(zip(lines, history))
+
+    return render_template("index.html", lines=lines, history=history, pairs=pairs)
 
 
 @app.post("/save")
@@ -46,6 +55,8 @@ def save():
 
     save_history()
     save_lines(raw)
+
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

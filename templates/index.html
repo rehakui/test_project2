@@ -11,6 +11,12 @@
     <form method="post" action="/save">
         <input type="text" name="line">
         <button>送信</button>
+
+        <hr>
+
+        {% for l, h in pairs %}
+            <p>{{ l }} {{ h }}</p>
+        {% endfor %}
     </form>
 </body>
 </html>
