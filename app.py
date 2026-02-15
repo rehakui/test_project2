@@ -44,7 +44,7 @@ def index():
     lines = load_lines()
     history = load_history()
 
-    pairs =  list(zip(lines, history))
+    pairs =  list(zip(lines[::-1], history[::-1]))
 
     return render_template("index.html", lines=lines, history=history, pairs=pairs)
 
